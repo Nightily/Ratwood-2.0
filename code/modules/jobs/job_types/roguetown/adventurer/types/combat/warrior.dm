@@ -391,7 +391,6 @@
 			"Armet"		= /obj/item/clothing/head/roguetown/helmet/heavy/knight/armet/iron,
 			"Snouted Armet"		= /obj/item/clothing/head/roguetown/helmet/heavy/knight/armet/iron/snouted,
 			"Froggemund Helmet"	= /obj/item/clothing/head/roguetown/helmet/heavy/frogmouth,
-			"Banded Iron Helmet"	= /obj/item/clothing/head/roguetown/helmet/sallet/iron/banded,
 			"None"
 			)
 		var/helmchoice = input(H, "Choose your Helm.", "TAKE UP HELMS") as anything in helmets
@@ -400,8 +399,7 @@
 
 		var/armors = list(
 			"Breastplate + Hauberk",
-			"Half-Plate + Light Gambeson",
-			"Banded Iron + Light Gambeson"
+			"Half-Plate + Light Gambeson"
 			)
 		var/armorchoice = input(H, "Choose your armor.", "TAKE UP ARMOR") as anything in armors
 		switch(armorchoice)
@@ -411,11 +409,6 @@
 			if("Half-Plate + Light Gambeson")
 				armor = /obj/item/clothing/suit/roguetown/armor/plate/iron
 				shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/light
-			if("Banded Iron + Light Gambeson")
-				armor = /obj/item/clothing/suit/roguetown/armor/plate/iron/banded
-				shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/light
-				gloves = /obj/item/clothing/gloves/roguetown/plate/iron/banded
-				neck = /obj/item/clothing/neck/roguetown/gorget
 
 		var/legs = list(
 			"Chain Chausses"	= /obj/item/clothing/under/roguetown/chainlegs/iron,
@@ -437,7 +430,7 @@
 	H.dna.species.soundpack_m = new /datum/voicepack/male/warrior()
 	H.set_blindness(0)
 	if(H.mind)
-		var/weapons = list("Executioner's Sword","Warhammer + Shield","Flail + Shield","Greatflail","Lucerne","Greataxe","DEFENSE IS ALL THAT MATTERS","Banded Sword + Shield")
+		var/weapons = list("Executioner's Sword","Warhammer + Shield","Flail + Shield","Greatflail","Lucerne","Greataxe","DEFENSE IS ALL THAT MATTERS")
 		var/weapon_choice = input(H, "Choose your weapon.", "TAKE UP ARMS") as anything in weapons
 		switch(weapon_choice)
 			if("Executioner's Sword")
@@ -468,11 +461,6 @@
 			if("DEFENSE IS ALL THAT MATTERS")
 				H.adjust_skillrank_up_to(/datum/skill/combat/shields, SKILL_LEVEL_EXPERT, TRUE)
 				l_hand = /obj/item/rogueweapon/shield/atgervi
-			if("Banded Sword + Shield")
-				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_JOURNEYMAN, TRUE)
-				H.adjust_skillrank_up_to(/datum/skill/combat/shields, SKILL_LEVEL_JOURNEYMAN, TRUE)
-				beltr = /obj/item/rogueweapon/sword/short/iron/banded
-				backr = /obj/item/rogueweapon/shield/iron
 
 /datum/advclass/sfighter/mhunter
 	name = "Exorcist"
@@ -505,8 +493,8 @@
 	..()
 	H.dna.species.soundpack_m = new /datum/voicepack/male/knight()
 	to_chat(H, span_warning("You are a specialist who hunts terrible monsters; nitebeasts, vampyres, deadites and more. Your humenity might be limiting - but with silver weapons and steel maille, you may yet slight the odds in your favor."))
-	add_verb(H, /mob/living/carbon/human/proc/faith_test) //Allows the Exorcist to interrogate others for their faith. Trait's agnostically worded, to allow more flexiable usage by Pantheoneers and Ascendants in this role.
-	add_verb(H, /mob/living/carbon/human/proc/torture_victim) //Not as scary as it sounds. Mostly. Okay, just a little bit.
+	H.verbs |= /mob/living/carbon/human/proc/faith_test //Allows the Exorcist to interrogate others for their faith. Trait's agnostically worded, to allow more flexiable usage by Pantheoneers and Ascendants in this role.
+	H.verbs |= /mob/living/carbon/human/proc/torture_victim //Not as scary as it sounds. Mostly. Okay, just a little bit.
 	if(H.mind)
 		var/silver = list("Silver Dagger","Silver Tanto","Silver Shortsword","Silver Arming Sword","Silver Kodachi","Silver Hwando","Silver Rapier","Silver Longsword","Silver Broadsword","Silver Executioner Sword","Silver Ssangsudo","Silver Mace","Silver Warhammer","Silver Morningstar","Silver Greatflail, 13 STR MIN","Silver Whip","Silver Urumi","Silver War Axe","Silver Poleaxe","Silver Spear","Silver Quarterstaff")
 		var/silver_choice = input(H, "Choose your WEAPON.", "PREPARE YOUR ARMS.") as anything in silver //Trim down to five or six choices, later? See what's the most popular, first. Gives people a chance to experiment with all of the new silver weapons.
@@ -578,7 +566,7 @@
 				r_hand = /obj/item/rogueweapon/stoneaxe/woodcut/silver
 			if("Silver Poleaxe")
 				H.adjust_skillrank_up_to(/datum/skill/combat/polearms, SKILL_LEVEL_JOURNEYMAN, TRUE)
-				r_hand = /obj/item/rogueweapon/greataxe/poleaxe/silver
+				r_hand = /obj/item/rogueweapon/greataxe/silver
 				backr = /obj/item/rogueweapon/scabbard/gwstrap
 			if("Silver Spear")
 				H.adjust_skillrank_up_to(/datum/skill/combat/polearms, SKILL_LEVEL_JOURNEYMAN, TRUE)
@@ -970,3 +958,81 @@
 					r_hand = /obj/item/rogueweapon/shield/tower
 					l_hand = /obj/item/rogueweapon/shield/tower
 					ADD_TRAIT(H, TRAIT_CIVILIZEDBARBARIAN, TRAIT_GENERIC)
+
+/datum/advclass/sfighter/feralist
+	name = "Feralist"
+	tutorial = "You have abandoned the comforts of civilization and learned to survive through instinct, cunning, and raw physical strength. You roam the wilderness with little regard for conventional arms or armor, relying on your fists, teeth, and familiarity with the wild."
+	allowed_sexes = list(MALE, FEMALE)
+	allowed_races = ALL_BUT_BLOODLESS
+	disallowed_races = list(
+		/datum/species/harpy,	// Prevents flying Lunacy Embracers from bypassing intended restrictions.
+	)
+	outfit = /datum/outfit/job/roguetown/adventurer/feralist
+	cmode_music = 'sound/music/combat_berserker.ogg'
+	subclass_social_rank = SOCIAL_RANK_PEASANT
+	class_select_category = CLASS_CAT_WARRIOR
+	category_tags = list(CTAG_ADVENTURER)
+
+	traits_applied = list(
+		TRAIT_NUDIST,
+		TRAIT_BLOOD_RESISTANCE,
+		TRAIT_NOPAINSTUN,
+		TRAIT_DODGEEXPERT,
+		TRAIT_CIVILIZEDBARBARIAN,
+		TRAIT_STRONGBITE,
+		TRAIT_WOODWALKER,
+		TRAIT_NASTY_EATER,
+		TRAIT_CALTROPIMMUNE,
+		TRAIT_LONGSTRIDER,
+		TRAIT_OUTDOORSMAN,
+		TRAIT_WOODSMAN,
+		TRAIT_WILDERNESSGUIDE,
+		TRAIT_DEATHBYSNUSNU,
+		TRAIT_RAGE,
+	)
+
+	subclass_stats = list(
+		STATKEY_STR = 1,
+		STATKEY_CON = 1,
+		STATKEY_WIL = 1,
+		STATKEY_SPD = 2,
+		STATKEY_INT = -2,
+	)
+
+	subclass_skills = list(
+		/datum/skill/combat/wrestling = SKILL_LEVEL_EXPERT,		/datum/skill/combat/unarmed = SKILL_LEVEL_EXPERT,
+		/datum/skill/misc/athletics = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/craft/sewing = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/craft/tanning = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/labor/farming = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/craft/carpentry = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/misc/climbing = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/misc/swimming = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/misc/tracking = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/craft/crafting = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/craft/masonry = SKILL_LEVEL_NOVICE,
+		/datum/skill/craft/alchemy = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/craft/cooking = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/labor/butchering = SKILL_LEVEL_APPRENTICE,
+		/datum/skill/labor/fishing = SKILL_LEVEL_APPRENTICE,
+	)
+
+	extra_context = "This class is restricted from using the Natural Armor virtue."
+	virtue_restrictions = list(
+		/datum/virtue/combat/tough_hide,
+	)
+
+/datum/outfit/job/roguetown/adventurer/feralist/pre_equip(mob/living/carbon/human/H)
+	..()
+	H.set_blindness(0)
+	H.dna.species.soundpack_m = new /datum/voicepack/male/warrior()
+
+	if(H.mind)
+		H.mind.AddSpell(new /obj/effect/proc_holder/spell/self/rage)
+
+	ADD_TRAIT(H, TRAIT_DUALWIELDER, TRAIT_GENERIC)
+
+	r_hand = /obj/item/rogueweapon/handclaw/hammerhold
+	l_hand = /obj/item/rogueweapon/handclaw/hammerhold
+
+	to_chat(H, span_danger("Civilization has little to offer you. Your strength, instincts, and the wild are all you need."))
